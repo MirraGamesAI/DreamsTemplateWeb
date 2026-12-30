@@ -3,10 +3,10 @@
 //
 // Lifecycle: the page honors the YouTube pause and audio state from the first byte, before the engine and its SDK
 // bindings exist and whatever the game code does. Pause: input stays away from the engine, the engine main loop and
-// every audio context are suspended, and network requests and response reads wait for resume. Audio: every audio
-// context plays through a master gain that stays at zero while YouTube audio is off. window.playablesLifecycle keeps
-// the contract of the YouTube template, and from contract version 2 lets the game SDK follow the same pause
-// (addPauseListener), so the page and the game never disagree about it.
+// every audio context are suspended, interval timers skip their ticks, and network requests and response reads wait for
+// resume. Audio: every audio context plays through a master gain that stays at zero while YouTube audio is off.
+// window.playablesLifecycle keeps the contract of the YouTube template, and from contract version 2 lets the game SDK
+// follow the same pause (addPauseListener), so the page and the game never disagree about it.
 //
 // Robustness: the pause and audio state is subscribed before anything else, and each gate is built and driven on its
 // own, so a gate that fails leaves the state, the other gates and the game SDK working.
@@ -133,6 +133,7 @@
     input = build("input", createInputGate);
     audio = build("audio", () => createAudioGate(() => isAudioEnabled));
     mainLoop = build("main loop", createMainLoopGate);
+    build("interval", () => createIntervalGate(isHeld));
     build("network", () => createNetworkGate(isHeld, waitForResume));
     if (isPaused) holdGates();
 
@@ -420,6 +421,25 @@
                 isHolding = false;
                 call("resumeMainLoop");
             }
+        };
+    }
+
+    // Skips the ticks of interval timers while paused. A game with Run In Background also runs a frame from an interval
+    // of one second when the main loop stands still, past preMainLoop and pauseMainLoop, so holding the main loop alone
+    // leaves one frame a second. A skipped tick is not made up for: the timer goes on with its next tick after resume.
+    // The Playables SDK loads before this script, so the timers it sets while loading are not affected.
+    function createIntervalGate(isHeld) {
+        const nativeSetInterval = window.setInterval;
+        if (typeof nativeSetInterval !== "function") return;
+
+        window.setInterval = function (callback) {
+            const args = Array.prototype.slice.call(arguments);
+            if (typeof callback === "function") {
+                args[0] = function () {
+                    if (!isHeld()) callback.apply(this, arguments);
+                };
+            }
+            return nativeSetInterval.apply(window, args);
         };
     }
 

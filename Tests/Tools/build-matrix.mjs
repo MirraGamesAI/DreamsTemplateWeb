@@ -24,8 +24,10 @@ const matrix = {
     "2022.3.62f3": allScenarios,
     "6000.0.85f1": ["universal", "gamedistribution", "youtube", "unregistered"],
     "6000.3.27f1": ["universal", "gamedistribution", "youtube", "unregistered"],
+    "6000.3.31f1": ["universal", "gamedistribution", "youtube", "unregistered"],
     "6000.5.11f1": ["universal", "gamedistribution", "youtube", "unregistered"],
     "6000.6.7f1": allScenarios,
+    "6000.7.1f1": allScenarios,
 };
 
 function option(name) {

@@ -6,6 +6,8 @@
 // is left, and the data file holds one of them while it downloads.
 // revalidate (every build file is requested with If-None-Match like Unity's data cache on a repeat launch; a 304 counts
 // as the cached copy).
+// Like a Unity game with Run In Background, the game also draws from an interval of one second whenever the main loop
+// stands still.
 (function () {
     "use strict";
 
@@ -55,10 +57,16 @@
         var frame = 0;
         var running = true;
         var handle = 0;
-        function draw() {
+        var lastDrawnAt = performance.now();
+        function runIteration() {
             handle = 0;
             if (!running) return;
             if (typeof module.preMainLoop === "function" && module.preMainLoop.call(module) === false) return;
+            draw();
+            handle = requestAnimationFrame(runIteration);
+        }
+        function draw() {
+            lastDrawnAt = performance.now();
             var ratio = module.devicePixelRatio || window.devicePixelRatio || 1;
             var width = Math.max(1, Math.round(canvas.clientWidth * ratio));
             var height = Math.max(1, Math.round(canvas.clientHeight * ratio));
@@ -84,11 +92,11 @@
             context.arc(x, y, radius, 0, Math.PI * 2);
             context.fill();
             module.frames = frame;
-            handle = requestAnimationFrame(draw);
         }
         module.pauseMainLoop = function () { running = false; if (handle) cancelAnimationFrame(handle); handle = 0; };
-        module.resumeMainLoop = function () { if (running) return; running = true; handle = requestAnimationFrame(draw); };
-        handle = requestAnimationFrame(draw);
+        module.resumeMainLoop = function () { if (running) return; running = true; handle = requestAnimationFrame(runIteration); };
+        handle = requestAnimationFrame(runIteration);
+        setInterval(function () { if (performance.now() - lastDrawnAt > 900) draw(); }, 1000);
     }
 
     function reportGameReady() {

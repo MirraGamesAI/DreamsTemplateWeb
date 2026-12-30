@@ -18,7 +18,7 @@ node Tests/Harness/checks.mjs shell background logo cutout progress liveness boo
 | `boot` | Template variables in Unity's config, engine notices as warnings, error handling, the alert guard |
 | `guards` | No scroll, zoom, selection, drag or context menu; text fields and Escape keep their defaults |
 | `layout` | Ratio boxes in the frame of every resize, the rotate icon and the portals that forbid it |
-| `youtube` | Pause, audio and input gates, zipped files under a script nonce, call order, progressive files |
+| `youtube` | Pause, audio, input and interval gates, no frame in 3.5 s of a pause, zipped files under a script nonce, call order, progressive files |
 | `resilience` | No long tasks, blocked portal SDKs, offline failure and retry |
 | `parallax` | Images only with their variables, decoded before they fade in, covering every ratio, moving with progress, removed after the loader |
 | `preroll` | The GameDistribution ad over the download, the engine held until it ends, every way an ad can fail, later ads of a game SDK, one SDK copy with another GameDistribution snippet in the page, no SDK on other pages, a YouTube page unchanged by the field and with the YouTube SDK first |

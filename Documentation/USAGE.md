@@ -30,7 +30,7 @@ Set `YOUTUBE_PLAYABLES` to `true`. The template then:
 1. Loads `https://www.youtube.com/game_api/v1` as the first script, and nothing else from another domain.
 2. Downloads `Build/<name>.data.zip` and `Build/<name>.wasm.zip` with retries and unpacks them in the browser, with a bundled decoder where `DecompressionStream` lacks `deflate-raw`. A build without the zips uses the plain files.
 3. Sends `firstFrameReady` once the loader is on screen, and hides the loader when the game calls `ytgame.game.gameReady()`.
-4. Follows the YouTube pause and audio state from the first frame: input, the main loop, audio and new requests wait during a pause, and every sound plays through a master volume that YouTube mutes.
+4. Follows the YouTube pause and audio state from the first frame: input, the main loop, `setInterval` timers, audio and new requests wait during a pause, and every sound plays through a master volume that YouTube mutes. An interval skips the ticks of the pause and does not make up for them.
 5. Adds the page nonce to every script it creates, reports load and runtime errors through `ytgame.health.logError()`, and silences `console.log`, `info` and `debug` in release builds.
 
 The zips come from a build step that replaces `Build/<name>.data` and `Build/<name>.wasm` with single-file zip archives named `<file>.zip`, such as the MirraSDK YouTube Playables build processor. With Unity 6.6 progressive asset loading, every listed data file is zipped the same way.
