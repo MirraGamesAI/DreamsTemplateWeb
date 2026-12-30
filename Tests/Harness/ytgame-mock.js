@@ -115,8 +115,13 @@
         }
     };
 
+    // An interval that the SDK sets while it loads, which a pause must not hold.
+    var ticks = 0;
+    setInterval(function () { ticks++; }, 100);
+
     window.ytgameMock = {
         calls: calls,
+        ticks: function () { return ticks; },
         pause: function () { lifecycle.dispatch(1); },
         resume: function () { lifecycle.dispatch(0); },
         setAudio: function (enabled) {

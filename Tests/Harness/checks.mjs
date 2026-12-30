@@ -1025,7 +1025,7 @@ const checks = {
         }
     },
 
-    // E1: the YouTube pause holds the engine frames, every audio context, input and new requests; resume releases them;
+    // E1: the YouTube pause holds the engine frames, every audio context, input, intervals and new requests; resume releases them;
     // the platform audio switch sets the master gains; the boot hands preMainLoop and the instance to the lifecycle.
     async youtube({ browser, name, base, fail }) {
         const label = `${name} lifecycle`;

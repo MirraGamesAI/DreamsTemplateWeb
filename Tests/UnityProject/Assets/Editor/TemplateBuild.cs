@@ -30,6 +30,7 @@ public static class TemplateBuild
         public WebGLCompressionFormat Compression = WebGLCompressionFormat.Brotli;
         public bool DecompressionFallback = true;
         public bool ProgressiveAssetLoading;
+        public bool RunInBackground;
         public bool Unregistered;
         public Dictionary<string, string> Values = new Dictionary<string, string>();
     }
@@ -52,12 +53,13 @@ public static class TemplateBuild
             ["portrait"] = new Scenario { Values = With("PORTRAIT_ONLY", "true", "DESKTOP_ASPECT_RATIO", "9/16", "MOBILE_LANDSCAPE_ASPECT_RATIO", "9/16") },
             ["gamedistribution"] = new Scenario { Values = With("GAMEDISTRIBUTION_GAME_ID", "0123456789abcdef0123456789abcdef") },
             // The MirraSDK5 YouTube build processor disables compression and zips .data and .wasm after the build;
-            // build-matrix.mjs does the zipping here.
-            ["youtube"] = new Scenario { Compression = WebGLCompressionFormat.Disabled, DecompressionFallback = false, Values = With("YOUTUBE_PLAYABLES", "true") },
+            // build-matrix.mjs does the zipping here. With Run In Background, which SDKs switch on at run time too, Unity
+            // draws from an interval when the main loop stands still, so the pause has to hold that as well.
+            ["youtube"] = new Scenario { RunInBackground = true, Compression = WebGLCompressionFormat.Disabled, DecompressionFallback = false, Values = With("YOUTUBE_PLAYABLES", "true") },
             // Unity 6.6 names progressive data files in its virtual file system after their URLs and strips only .gz and
             // .br, so Decompression Fallback (.unityweb) breaks the engine start with any template: built uncompressed.
             ["progressive"] = new Scenario { ProgressiveAssetLoading = true, Compression = WebGLCompressionFormat.Disabled, DecompressionFallback = false, Values = With() },
-            ["youtube-progressive"] = new Scenario { ProgressiveAssetLoading = true, Compression = WebGLCompressionFormat.Disabled, DecompressionFallback = false, Values = With("YOUTUBE_PLAYABLES", "true") },
+            ["youtube-progressive"] = new Scenario { RunInBackground = true, ProgressiveAssetLoading = true, Compression = WebGLCompressionFormat.Disabled, DecompressionFallback = false, Values = With("YOUTUBE_PLAYABLES", "true") },
             // A project that never selected the template in Player Settings: no variable registered, defaults only.
             ["unregistered"] = new Scenario { Unregistered = true },
         };
@@ -136,6 +138,7 @@ public static class TemplateBuild
         PlayerSettings.productName = "Template Test";
         PlayerSettings.bundleVersion = "1.0.0";
         PlayerSettings.SplashScreen.show = false;
+        PlayerSettings.runInBackground = scenario.RunInBackground;
         PlayerSettings.WebGL.template = Template;
         PlayerSettings.WebGL.compressionFormat = scenario.Compression;
         PlayerSettings.WebGL.decompressionFallback = scenario.DecompressionFallback;
