@@ -234,7 +234,7 @@ const checks = {
         }
     },
 
-    // E1: on the real engine the YouTube pause holds frames, audio, input and new requests, and resume releases them;
+    // E1: on the real engine the YouTube pause holds frames, audio, input, intervals and new requests, and resume releases them;
     // the platform audio switch sets the master gains; preMainLoop is the lifecycle hook.
     // E2: under the YouTube script policy the zipped .data and .wasm are unpacked into blobs, natively or through
     // inflate.js; firstFrameReady comes before gameReady, once each; nothing is requested outside the build but the SDK.
