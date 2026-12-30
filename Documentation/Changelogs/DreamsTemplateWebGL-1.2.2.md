@@ -7,5 +7,5 @@
 ### Known issues
 
 1. A video of a Unity `VideoPlayer` plays on during a YouTube pause, as before. When a looping video reaches its end in a pause, Unity may not raise `loopPointReached` for that loop; the next loops raise it again.
-2. This release was checked in Chrome with Unity 2022.3.62f3, 6000.3.31f1 and 6000.7.1f1, for the last two only in YouTube mode. Firefox and WebKit were not run.
+2. This release was checked in Chrome only. The Unity builds for it, with 2022.3.62f3, 6000.3.31f1 and 6000.7.1f1, cover YouTube mode only.
 3. The known issues of 1.2.1 still apply.
